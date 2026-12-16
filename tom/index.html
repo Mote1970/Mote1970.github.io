@@ -21,7 +21,7 @@ a{color:var(--aqua)}
 .top b{font-weight:800;font-size:22px;color:var(--aqua)}
 .top span{font-size:14px;color:var(--sky)}
 
-.cap{width:min(92vw,560px);margin:6px auto 0;text-align:center;min-height:4.8em;display:grid;place-items:center}
+.cap{width:min(92vw,560px);margin:6px auto 0;text-align:center;height:clamp(110px,16vh,140px);display:grid;place-items:center;overflow:hidden}
 .cap p{margin:0;font-size:clamp(19px,3.6vw,26px);font-weight:400;text-shadow:0 0 14px rgba(95,243,255,.6);transition:opacity .45s,transform .45s}
 .cap p.out{opacity:0;transform:translateY(6px)}
 
@@ -35,6 +35,7 @@ a{color:var(--aqua)}
 @keyframes breathe{50%{scale:1.012 1.018}}
 @keyframes flick{0%,100%,40%,44%{opacity:.96}42%{opacity:.78}}
 .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(95,243,255,.7))}
+.fig .head{transform-origin:57.8% 18.8%;will-change:rotate,translate}
 .fig .arm{transform-origin:71% 23%;animation:wave 2.6s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes wave{0%,100%{rotate:0deg}50%{rotate:-5deg}}
 .fig::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 0,rgba(95,243,255,.22) 50%,transparent 100%);background-size:100% 90px;mix-blend-mode:screen;-webkit-mask:url("holo.webp") center/contain no-repeat;mask:url("holo.webp") center/contain no-repeat;animation:sweep 2.4s linear infinite}
@@ -45,7 +46,8 @@ a{color:var(--aqua)}
 /* point-down mode: lean toward the buttons */
 .stage.point .rig{animation:lean 1.6s ease-in-out infinite}
 @keyframes lean{0%,100%{transform:rotateX(10deg) rotateY(0) translateY(4px)}50%{transform:rotateX(16deg) rotateY(0) translateY(10px)}}
-.stage.point .fig .arm{animation:none;rotate:0deg;opacity:.35;transition:opacity .6s}
+.stage.point .fig .head{transform-origin:57.8% 18.8%;will-change:rotate,translate}
+.fig .arm{animation:none;rotate:0deg;opacity:.35;transition:opacity .6s}
 
 .pad{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(64vw,300px);aspect-ratio:3/1;border-radius:50%;border:3px solid var(--aqua);box-shadow:0 0 24px var(--aqua),inset 0 0 30px rgba(95,243,255,.5);z-index:1;animation:padglow 2.6s ease-in-out infinite}
 @keyframes padglow{50%{box-shadow:0 0 40px var(--aqua),inset 0 0 40px rgba(95,243,255,.7)}}
@@ -93,7 +95,7 @@ footer{text-align:center;padding:26px 16px 40px;color:var(--sky);font-size:14px}
   <div class="cap" aria-live="polite"><p id="line">Hi, I'm Tom Pemble.</p></div>
   <div class="scene">
     <div class="beam"></div>
-    <div class="rig"><div class="fig" id="fig"><img alt="Hologram of Tom Pemble waving" src="body.webp"><img class="arm" alt="" src="arm.webp"><div class="glitch"></div></div></div>
+    <div class="rig"><div class="fig" id="fig"><img alt="Hologram of Tom Pemble waving" src="bodyh.webp"><img class="head" id="head" alt="" src="head.webp"><img class="arm" alt="" src="arm.webp"><div class="glitch"></div></div></div>
     <div class="pad"></div>
   </div>
   <div class="pointer" aria-hidden="true">
@@ -140,26 +142,44 @@ const lines=[
  "Don't just know where they are. Know where to be."
 ];
 const POINT="Reach me right here. Call, text or save my contact.";
-const cues=[0,1.1,3.4,10.4,15.8,18.2,23.2,30.2,34.0];
-const stage=document.getElementById('stage'),el=document.getElementById('line'),fig=document.getElementById('fig'),play=document.getElementById('play');
-let cur=-1,t=null,raf=0,an=null,buf=null,C=null;
-const say=txt=>{el.classList.add('out');setTimeout(()=>{el.textContent=txt;el.classList.remove('out')},380)};
-const show=n=>{if(n===cur)return;cur=n;say(lines[n]);glitch()};
-const glitch=()=>{fig.classList.remove('g');void fig.offsetWidth;fig.classList.add('g')};
-const point=()=>{stage.classList.add('point');say(POINT)};
-const unpoint=()=>stage.classList.remove('point');
-setInterval(()=>{if(Math.random()<.5)glitch()},5200);
-const silent=()=>{clearInterval(t);unpoint();cur=-1;let i=0;show(0);t=setInterval(()=>{i++;if(i>=lines.length){clearInterval(t);setTimeout(point,3600);return}show(i)},4200)};
+const stage=document.getElementById('stage'),el=document.getElementById('line'),fig=document.getElementById('fig'),head=document.getElementById('head'),play=document.getElementById('play');
+const words=lines.map(l=>l.split(/\s+/).length),total=words.reduce((a,b)=>a+b,0),RATE=2.6,GAP=.55;
+// speaking windows for the silent run: [start,end] seconds per line, paced by word count
+let sched=[],acc=.3;for(const w of words){const d=w/RATE;sched.push([acc,acc+d]);acc+=d+GAP}
+const SILENT_END=acc;
+let cur=-1,raf=0,an=null,buf=null,C=null,t0=0,mode='idle',hasVoice=false,nod=0,nodT=0;
 const audio=new Audio('voice.mp3');audio.preload='auto';
-const loop=()=>{let lv=0;if(an){an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));lv=Math.min(1,m/60)}
- fig.style.filter=`brightness(${1+lv*.45}) drop-shadow(0 0 ${6+lv*22}px rgba(95,243,255,${.4+lv*.5}))`;
- let n=0;for(let k=0;k<cues.length;k++)if(audio.currentTime>=cues[k])n=k;show(n);
- if(!audio.paused)raf=requestAnimationFrame(loop);else fig.style.filter=''};
-const start=()=>{clearInterval(t);cancelAnimationFrame(raf);unpoint();
+audio.addEventListener('loadedmetadata',()=>{hasVoice=isFinite(audio.duration)&&audio.duration>3;if(hasVoice){let a=0;sched=words.map(w=>{const s=a/total*audio.duration;a+=w;return[s,a/total*audio.duration-.15]})}});
+const say=txt=>{el.classList.add('out');setTimeout(()=>{el.textContent=txt;el.classList.remove('out')},300)};
+const glitch=()=>{fig.classList.remove('g');void fig.offsetWidth;fig.classList.add('g')};
+const show=n=>{if(n===cur)return;cur=n;say(lines[n]);if(n)glitch()};
+const point=()=>{mode='idle';stage.classList.add('point');say(POINT);head.style.rotate='';head.style.translate='';fig.style.filter=''};
+const unpoint=()=>stage.classList.remove('point');
+setInterval(()=>{if(mode==='idle'&&Math.random()<.5)glitch()},5200);
+// fake mouth energy while speaking: syllable-rate pulses with natural variation
+const fakeLevel=t=>{const s=Math.sin(t*2*Math.PI*4.3)*.5+.5,v=Math.sin(t*2*Math.PI*1.1+1)*.25+.75;return Math.max(0,s*v*(.75+.25*Math.sin(t*7.7)))};
+const frame=()=>{
+ const t=mode==='voice'?audio.currentTime:(performance.now()-t0)/1000;
+ let n=-1,speaking=false;for(let k=0;k<sched.length;k++){if(t>=sched[k][0]-.25)n=k;if(t>=sched[k][0]&&t<=sched[k][1])speaking=true}
+ if(n>=0)show(n);
+ let lv=0;
+ if(mode==='voice'&&an){an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));lv=Math.min(1,m/55)}
+ else if(speaking)lv=fakeLevel(t);
+ fig.style.filter=`brightness(${1+lv*.4}) drop-shadow(0 0 ${6+lv*20}px rgba(95,243,255,${.4+lv*.5}))`;
+ // head: small nods on stressed beats, gentle drift otherwise
+ if(speaking&&lv>.7&&t-nodT>.45){nodT=t;nod=(Math.random()<.5?-1:1)*(0.6+Math.random()*.8)}
+ nod*=.9;const drift=Math.sin(t*.9)*.6;
+ head.style.rotate=(drift+nod)+'deg';head.style.translate=`0 ${(lv*1.2).toFixed(2)}px`;
+ const done=mode==='voice'?audio.ended:t>SILENT_END+.8;
+ if(done){point();if(mode==='voice')play.textContent='▶ Play again';return}
+ if(mode==='voice'&&audio.paused)return;
+ raf=requestAnimationFrame(frame)};
+const silent=()=>{cancelAnimationFrame(raf);unpoint();cur=-1;mode='silent';t0=performance.now();raf=requestAnimationFrame(frame)};
+const start=()=>{cancelAnimationFrame(raf);unpoint();
+ if(!hasVoice){play.textContent='▶ Play again';silent();return}
  try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();const src=C.createMediaElementSource(audio);an=C.createAnalyser();an.fftSize=512;buf=new Uint8Array(an.fftSize);src.connect(an);an.connect(C.destination)}C.resume()}catch(_){}
- cur=-1;audio.currentTime=0;audio.play().then(()=>{play.textContent='❚❚ Pause';loop()}).catch(()=>silent())};
-audio.addEventListener('ended',()=>{play.textContent='▶ Play again';fig.style.filter='';setTimeout(point,600)});
-play.addEventListener('click',()=>{if(!audio.paused){audio.pause();play.textContent='▶ Resume';return}if(audio.currentTime>0&&!audio.ended){audio.play();play.textContent='❚❚ Pause';loop();return}start()});
+ cur=-1;mode='voice';audio.currentTime=0;audio.play().then(()=>{play.textContent='❚❚ Pause';raf=requestAnimationFrame(frame)}).catch(()=>silent())};
+play.addEventListener('click',()=>{if(mode==='voice'&&!audio.paused){audio.pause();play.textContent='▶ Resume';return}if(mode==='voice'&&audio.currentTime>0&&!audio.ended){audio.play();play.textContent='❚❚ Pause';raf=requestAnimationFrame(frame);return}start()});
 document.getElementById('again').addEventListener('click',start);
 silent();
 }
