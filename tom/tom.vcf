@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Pemble;Tom;;;
+FN:Tom Pemble
+ORG:Pynd LLC
+TITLE:Founder
+TEL;TYPE=CELL:+1-309-472-7878
+EMAIL;TYPE=WORK:tom@getpynd.com
+URL:https://getpynd.com
+ADR;TYPE=WORK:;;;Washington;IL;;USA
+NOTE:Pynd™ — Don't just know where they are. Know where to be.
+END:VCARD
