@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tom Pemble, Pynd hologram card</title>
-<meta name="description" content="Tom Pemble, Founder of Pynd LLC. Tap to hear his intro, then call, text, email or save his contact.">
+<meta name="description" content="Tom Pemble, Founder of Pynd LLC. Watch his intro, then call, text, email or save his contact.">
 <meta property="og:title" content="Tom Pemble · Pynd™">
 <meta property="og:description" content="Don't just know where they are. Know where to be.">
 <meta name="claude:search" content="A hologram-style digital business card. A glowing figure stands on a projector beam, sways and talks, then points down to glowing call, text, email and website buttons. Dark sea-blue page with aqua light and pink accents.">
@@ -28,21 +28,23 @@ a{color:var(--aqua)}
 .scene{position:relative;display:grid;place-items:end center;height:min(56vh,540px);perspective:900px}
 .beam{position:absolute;bottom:22px;left:50%;width:min(80vw,430px);height:100%;transform:translateX(-50%);background:linear-gradient(to top,rgba(95,243,255,.4),rgba(95,243,255,.05) 78%,transparent);clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);filter:blur(2px);animation:beam 3.2s ease-in-out infinite}
 @keyframes beam{50%{opacity:.65}}
-.rig{position:relative;height:calc(100% - 30px);aspect-ratio:415/894;transform-origin:50% 100%;transform-style:preserve-3d;animation:sway 7s ease-in-out infinite;z-index:2}
+.rig{position:relative;height:calc(100% - 30px);aspect-ratio:480/854;transform-origin:50% 100%;transform-style:preserve-3d;animation:sway 7s ease-in-out infinite;z-index:2}
 @keyframes sway{0%,100%{transform:rotateY(-9deg) rotateZ(-.8deg)}50%{transform:rotateY(9deg) rotateZ(.8deg)}}
 .fig{position:absolute;inset:0;animation:float 4s ease-in-out infinite,breathe 5s ease-in-out infinite,flick 7s linear infinite;will-change:transform}
 @keyframes float{50%{translate:0 -9px}}
 @keyframes breathe{50%{scale:1.012 1.018}}
 @keyframes flick{0%,100%,40%,43%{opacity:.88}41.5%{opacity:.8}}
-.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(95,243,255,.7))}
+.fig video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.93;filter:drop-shadow(0 0 10px rgba(95,243,255,.6))}
 .fig .head{transform-origin:57.8% 18.8%;will-change:rotate,translate}
 .fig .arm{transform-origin:71% 23%;animation:wave 2.6s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes wave{0%,100%{rotate:0deg}50%{rotate:-5deg}}
 /* R2-D2 style: fine scanlines, one slow soft band */
-.fig::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(7,26,46,.16) 0 1px,transparent 1px 3px),linear-gradient(transparent 0,rgba(95,243,255,.12) 50%,transparent 100%);background-size:100% 3px,100% 260px;-webkit-mask:url("holo.webp") center/contain no-repeat;mask:url("holo.webp") center/contain no-repeat;animation:sweep 6s linear infinite}
-@keyframes sweep{to{background-position:0 3px,0 260px}}
-.glitch{position:absolute;inset:0;background:url("holo.webp") center/contain no-repeat;opacity:0;pointer-events:none;filter:brightness(1.3)}
-.fig.g .glitch{animation:glitch .22s steps(2) 1}
+.fig::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(7,26,46,.22) 0 1px,transparent 1px 3px);background-size:100% 3px;animation:sweep 6s linear infinite}
+@keyframes sweep{to{background-position:0 3px}}
+.glitch{display:none;opacity:0;pointer-events:none;filter:brightness(1.3)}
+.fig.g canvas{animation:jit .22s steps(2) 1}
+@keyframes jit{0%{translate:-2px 0;opacity:.75}50%{translate:2px 0}100%{translate:0 0}}
 @keyframes glitch{0%{opacity:.28;clip-path:inset(30% 0 66% 0);translate:-2px 0}50%{opacity:.22;clip-path:inset(58% 0 39% 0);translate:2px 0}100%{opacity:0;clip-path:inset(80% 0 18% 0);translate:0 0}}
 /* point-down mode: lean toward the buttons */
 .stage.point .rig{animation:lean 1.6s ease-in-out infinite}
@@ -97,7 +99,7 @@ footer{text-align:center;padding:26px 16px 40px;color:var(--sky);font-size:14px}
   <div class="cap" aria-live="polite"><p id="line">Hi, I'm Tom Pemble.</p></div>
   <div class="scene">
     <div class="beam"></div>
-    <div class="rig"><div class="fig" id="fig"><img alt="Hologram of Tom Pemble waving" src="bodyh.webp"><img class="head" id="head" alt="" src="head.webp"><img class="arm" alt="" src="arm.webp"><div class="glitch"></div></div></div>
+    <div class="rig"><div class="fig" id="fig"><video id="vid" src="holo.mp4" poster="holo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><canvas id="cv" width="480" height="854" role="img" aria-label="Hologram of Tom Pemble talking"></canvas><div class="glitch"></div></div></div>
     <div class="pad"></div>
   </div>
   <div class="pointer" aria-hidden="true">
@@ -118,7 +120,7 @@ footer{text-align:center;padding:26px 16px 40px;color:var(--sky);font-size:14px}
   <div class="wrap">
     <h2>Don't just know where they are. <em>Know where to be.</em></h2>
     <ul class="ventures">
-      <li>DTK LLC · After Hours: patented Hydroplenish hangover relief drink, as seen on Allegiant Airlines to Vegas</li><li>Natural Elements concrete countertops</li><li>PullOneOver.com</li><li class="now">Now: Pynd™</li>
+      <li>DTK LLC · After Hours: patented Hydroplenish hangover relief drink, as seen on Allegiant Airlines to Vegas</li><li>PullOneOver.com</li><li class="now">Now: Pynd™</li>
     </ul>
     <div class="grid">
       <div><h3>Rented at the gate</h3><p>Families rent Pynd™ tags for their own use: kids' wrists, swimsuits, bags, chairs and meeting spots.</p></div>
@@ -136,7 +138,7 @@ const lines=[
  "Hi, I'm Tom Pemble.",
  "I've been starting companies my whole life.",
  "DTK LLC and After Hours: a patented nutraceutical Hydroplenish hangover relief drink, as seen on Allegiant Airlines to Vegas.",
- "Natural Elements concrete countertops. PullOneOver.com, and more.",
+ "PullOneOver.com, and more.",
  "Then I lost track of my own kids at a park. Twice. So I went to work on it.",
  "Five years of research later, here's Pynd™.",
  "Families rent Pynd™ tags at the gate: for kids, swimsuits, bags and meeting spots.",
@@ -145,7 +147,7 @@ const lines=[
  "Don't just know where they are. Know where to be."
 ];
 const POINT="Reach me right here. Call, text or save my contact.";
-const stage=document.getElementById('stage'),el=document.getElementById('line'),fig=document.getElementById('fig'),head=document.getElementById('head'),play=document.getElementById('play');
+const stage=document.getElementById('stage'),el=document.getElementById('line'),fig=document.getElementById('fig'),vid=document.getElementById('vid'),play=document.getElementById('play');
 const words=lines.map(l=>l.split(/\s+/).length),total=words.reduce((a,b)=>a+b,0),RATE=2.6,GAP=.55;
 // speaking windows for the silent run: [start,end] seconds per line, paced by word count
 let sched=[],acc=.3;for(const w of words){const d=w/RATE;sched.push([acc,acc+d]);acc+=d+GAP}
@@ -154,9 +156,15 @@ let cur=-1,raf=0,t0=0,mode='idle',nod=0,nodT=0;
 const say=txt=>{el.classList.add('out');setTimeout(()=>{el.textContent=txt;el.classList.remove('out')},300)};
 const glitch=()=>{fig.classList.remove('g');void fig.offsetWidth;fig.classList.add('g')};
 const show=n=>{if(n===cur)return;cur=n;say(lines[n])};
-const point=()=>{mode='idle';stage.classList.add('point');say(POINT);setTimeout(()=>{const r=document.querySelector('.links').getBoundingClientRect();if(r.bottom>innerHeight)scrollBy({top:r.bottom-innerHeight+16,behavior:'smooth'})},500);head.style.rotate='';head.style.translate='';fig.style.filter=''};
+const point=()=>{mode='idle';stage.classList.add('point');say(POINT);setTimeout(()=>{const r=document.querySelector('.links').getBoundingClientRect();if(r.bottom>innerHeight)scrollBy({top:r.bottom-innerHeight+16,behavior:'smooth'})},500);fig.style.filter=''};
 const unpoint=()=>stage.classList.remove('point');
 setInterval(()=>{if(Math.random()<.35)glitch()},9000);
+// key the black backdrop out of the video so only the glowing figure shows
+{const cv=document.getElementById('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
+ const draw=()=>{if(vid.readyState>=2){cx.drawImage(vid,0,0,480,854);const im=cx.getImageData(0,0,480,854),d=im.data;
+  for(let i=0;i<d.length;i+=4){const m=d[i]>d[i+1]?(d[i]>d[i+2]?d[i]:d[i+2]):(d[i+1]>d[i+2]?d[i+1]:d[i+2]);d[i+3]=m<18?0:(m>60?255:(m-18)*6)}
+  cx.putImageData(im,0,0)}requestAnimationFrame(draw)};
+ vid.play&&vid.play().catch(()=>{});requestAnimationFrame(draw)}
 // fake mouth energy while speaking: syllable-rate pulses with natural variation
 const fakeLevel=t=>{const s=Math.sin(t*2*Math.PI*4.3)*.5+.5,v=Math.sin(t*2*Math.PI*1.1+1)*.25+.75;return Math.max(0,s*v*(.75+.25*Math.sin(t*7.7)))};
 const frame=()=>{
@@ -169,11 +177,11 @@ const frame=()=>{
  // head: small nods on stressed beats, gentle drift otherwise
  if(speaking&&lv>.7&&t-nodT>.45){nodT=t;nod=(Math.random()<.5?-1:1)*(0.6+Math.random()*.8)}
  nod*=.9;const drift=Math.sin(t*.9)*.6;
- head.style.rotate=(drift+nod)+'deg';head.style.translate=`0 ${(lv*1.2).toFixed(2)}px`;
+ 
  if(t>SILENT_END+.8){point();return}
  raf=requestAnimationFrame(frame)};
 const silent=()=>{cancelAnimationFrame(raf);unpoint();cur=-1;mode='silent';t0=performance.now();raf=requestAnimationFrame(frame)};
-const start=()=>{play.textContent='▶ Replay intro';silent()};
+const start=()=>{play.textContent='▶ Replay intro';try{vid.currentTime=0;vid.play()}catch(e){};silent()};
 play.addEventListener('click',start);
 
 silent();
