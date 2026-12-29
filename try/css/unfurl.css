@@ -474,3 +474,24 @@ html.sealing-now .hero{transform:scale(1.07)}
 #smGo.tapped{transform:scale(.95);box-shadow:0 0 0 6px rgba(243,213,138,.25),0 6px 18px rgba(201,162,74,.35)}
 .hand{position:absolute;left:0;top:0;width:500px;max-width:none;pointer-events:none;opacity:0;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55));will-change:transform,opacity}
 .introSkip{z-index:3}
+
+/* printed scrolls: coming in 2027, quote by message */
+.printSoon{max-width:520px;margin:26px auto 0;padding:20px 18px;text-align:center;border-radius:6px}
+.printSoon .soon{display:inline-block;margin:8px 0 6px;padding:4px 12px;border-radius:14px;border:1px solid rgba(138,75,36,.5);font:700 12px 'Cinzel';letter-spacing:.14em;color:#6b3a17}
+.printSoon p{margin:6px 0 14px}
+.printSoon .btn{color:#6b3a17;border-color:rgba(138,75,36,.55)}
+.smSoon{font:italic 15px 'Crimson Text',serif;color:#d8c6a2;margin:4px 24px 0;text-align:center}
+.smSoon a{color:#ecd39a}
+
+/* Archive: sample scrolls as tabs, and a plain From and To date pick */
+.sampleTabs{max-width:760px;margin:6px auto 4px;text-align:center}
+.sampleTabs .stLabel{font-family:'Cinzel';font-size:11px;letter-spacing:.18em;color:#c9a24a;margin-bottom:8px}
+.sampleTabs .stRow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sampleTabs .chip{background:rgba(255,240,210,.06);color:#e7d0a2;border-color:rgba(201,162,74,.45)}
+.drange{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:14px auto 6px;max-width:760px}
+.drange label{display:flex;align-items:center;gap:8px;font-family:'Cinzel';font-size:12px;letter-spacing:.08em;color:#e7d0a2}
+.drange input[type=date]{background:rgba(255,240,210,.08);color:#f3e3bf;border:1px solid rgba(201,162,74,.45);border-radius:12px;padding:8px 10px;font-size:16px;font-family:inherit;color-scheme:dark;min-width:150px}
+.drange .chip{background:rgba(255,240,210,.06);color:#e7d0a2;border-color:rgba(201,162,74,.45)}
+.shelf.staged .sampleTabs,.shelf.staged .drange{opacity:0;transform:translateY(14px)}
+.shelf.staged.revealing .sampleTabs,.shelf.staged.revealing .drange{opacity:1;transform:none;transition:opacity 1.3s cubic-bezier(.2,.7,.2,1) 1.15s,transform 1.6s cubic-bezier(.2,.7,.2,1) 1.15s}
+@media (prefers-reduced-motion:reduce){.shelf.staged .sampleTabs,.shelf.staged .drange{opacity:1;transform:none}}
