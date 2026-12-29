@@ -19,7 +19,7 @@
 
   /* ---------- the line at the top of the first screen ---------- */
   var top = el('div', 'pvTop',
-    '<span class="pvTag">FREE PREVIEW</span><span class="pvWhen">The iPhone app arrives ' + LAUNCH + '</span>' +
+    '<span class="pvTag">FREE PREVIEW</span><span class="pvWhen"><span class="full">The iPhone app arrives ' + LAUNCH + '</span><span class="short">App arrives ' + (CFG.launchShort || 'Jan 12') + '</span></span>' +
     '<button class="pvShare" type="button" id="pvShareTop">Send to a friend</button>');
   var landing = $('#landing');
   if (landing) landing.insertBefore(top, landing.firstChild);
